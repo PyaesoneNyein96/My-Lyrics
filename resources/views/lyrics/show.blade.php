@@ -33,8 +33,8 @@
 
                 <div class="mb-4">
                     <h6 class="text-muted text-uppercase small">Lyrics</h6>
-                    <div class="bg-light p-3 rounded border line-numbers" style="white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;">
-                        {{ nl2br(e($lyric->content ?? 'No content available.')) }}
+                    <div class="bg-light p-3 rounded border line-numbers" style="font-family: ui-monospace, SFMono-Regular, Menlo, monospace;">
+                        {!! $lyric->content ?? '<p>No content available.</p>' !!}
                     </div>
                 </div>
 

@@ -27,9 +27,10 @@
 
                     <div class="row mb-3">
                         <label for="content" class="form-label">Lyrics Content</label>
-                        <textarea name="content" id="content" class="form-control @error('content') is-invalid @enderror"
-                                  rows="8">{{ old('content', $lyric->content) }}</textarea>
+                        <div id="editor" style="min-height: 300px;">{{ old('content', $lyric->content) }}</div>
+                        <input type="hidden" name="content" id="content-input">
                         @error('content') <span class="invalid-feedback">{{ $message }}</span> @enderror
+                        <div class="form-text">Use the rich text editor to format your lyrics.</div>
                     </div>
 
                     <div class="row mb-3">
@@ -97,4 +98,25 @@
         </div>
     </div>
 </div>
+@endsection
+
+@section('scripts')
+<script>
+    var quill = new Quill('#editor', {
+        theme: 'snow',
+        modules: {
+            toolbar: [
+                [{ 'header': [1, 2, false] }],
+                ['bold', 'italic', 'underline', 'strike'],
+                [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                ['link'],
+                ['clean']
+            ]
+        }
+    });
+
+    document.querySelector('form').addEventListener('submit', function() {
+        document.getElementById('content-input').value = quill.root.innerHTML;
+    });
+</script>
 @endsection
