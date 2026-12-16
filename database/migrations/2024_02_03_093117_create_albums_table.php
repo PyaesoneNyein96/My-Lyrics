@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('albums', function (Blueprint $table) {
             $table->id();
+            $table->string('title');
+            $table->foreignId('artist_id')->nullable()->constrained('artists')->nullOnDelete();
             $table->timestamps();
         });
     }

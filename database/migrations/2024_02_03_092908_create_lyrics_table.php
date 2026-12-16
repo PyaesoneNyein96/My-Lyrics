@@ -13,6 +13,15 @@ return new class extends Migration
     {
         Schema::create('lyrics', function (Blueprint $table) {
             $table->id();
+            $table->string('title');
+            $table->string('slug')->unique()->nullable();
+            $table->text('content')->nullable();
+            $table->unsignedBigInteger('artist_id')->nullable();
+            $table->unsignedBigInteger('album_id')->nullable();
+            $table->unsignedBigInteger('category_id')->nullable();
+            $table->string('youtube_url')->nullable();
+            $table->boolean('is_published')->default(true);
+            $table->integer('views')->default(0);
             $table->timestamps();
         });
     }
