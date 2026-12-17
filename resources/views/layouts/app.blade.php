@@ -23,7 +23,13 @@
             <a class="app-sidebar-link {{ request()->routeIs('artists.*') ? 'active' : '' }}" href="{{ route('artists.index') }}"><span>♧</span> Artists</a>
             <a class="app-sidebar-link {{ request()->routeIs('albums.*') ? 'active' : '' }}" href="{{ route('albums.index') }}"><span>◉</span> Albums</a>
         </nav>
-        <div class="mt-auto border-t px-5 py-4 text-center text-xs" style="border-color: var(--app-border); color: var(--app-muted)">My Lyrics v1.0</div>
+        <div class="mt-auto border-t px-4 py-4" style="border-color: var(--app-border)">
+            <form action="{{ route('dashboard.logout') }}" method="POST" class="mb-3">
+                @csrf
+                <button type="submit" class="app-button app-button-danger-outline w-full">Log out</button>
+            </form>
+            <p class="text-center text-xs" style="color: var(--app-muted)">My Lyrics v1.0</p>
+        </div>
     </aside>
 
     <div class="app-backdrop" id="sidebarBackdrop"></div>

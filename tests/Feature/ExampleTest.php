@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Lyric;
+use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
 // use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -38,6 +39,23 @@ class ExampleTest extends TestCase
             ->assertOk()
             ->assertSeeText('The email field must be a valid email address.')
             ->assertSee('role="alert"', false);
+    }
+
+    public function test_sidebar_logout_button_is_rendered_and_clears_the_session(): void
+    {
+        $this->view('layouts.app')
+            ->assertSee('Log out')
+            ->assertSee(route('dashboard.logout'));
+
+        $this->actingAs(new User())
+            ->view('layouts.app')
+            ->assertSee('Log out')
+            ->assertSee(route('dashboard.logout'));
+
+        $this->post(route('dashboard.logout'))
+            ->assertRedirect(route('dashboard.login'));
+
+        $this->assertGuest();
     }
 
     public function test_the_lyrics_index_renders_a_published_badge(): void
