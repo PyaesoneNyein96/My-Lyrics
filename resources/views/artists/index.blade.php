@@ -1,77 +1,80 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="h4 mb-0 text-dark">Artists</h2>
-    <a href="{{ route('artists.create') }}" class="btn btn-primary">
-        <i class="bi bi-plus-lg me-1"></i> Add Artist
+<div class="app-page-header">
+    <h1 class="app-title">Artists</h1>
+    <a href="{{ route('artists.create') }}" class="app-button app-button-primary">
+        <span aria-hidden="true">+</span> Add Artist
     </a>
 </div>
 
-<!-- Search -->
-<form method="GET" action="{{ route('artists.index') }}" class="mb-4">
-    <div class="input-group">
-        <input type="text" name="search" class="form-control" placeholder="Search by artist name..." value="{{ old('search', $search ?? '') }}">
-        <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
-        @if ($search)
-            <a href="{{ route('artists.index') }}" class="btn btn-outline-danger" type="button"><i class="bi bi-x-circle"></i></a>
-        @endif
+<form method="GET" action="{{ route('artists.index') }}" class="mb-5">
+    <div class="flex flex-col gap-2 sm:flex-row">
+        <input type="search" name="search" class="app-input" placeholder="Search by artist name..."
+               value="{{ old('search', $search ?? '') }}" aria-label="Search artists">
+        <div class="flex gap-2">
+            <button class="app-button app-button-outline" type="submit">Search</button>
+            @if ($search)
+                <a href="{{ route('artists.index') }}" class="app-button app-button-danger-outline">Clear</a>
+            @endif
+        </div>
     </div>
 </form>
 
-<div class="card shadow-sm">
-    <div class="card-body">
-        @if ($artists->count())
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead class="table-light">
+<section class="app-card">
+    @if ($artists->count())
+        <div class="app-table-wrap">
+            <table class="app-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Name</th>
+                        <th class="text-center">Type</th>
+                        <th class="text-center">Albums</th>
+                        <th class="text-center">Lyrics</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @php
+                        $rowNumber = (($artists->currentPage() - 1) * $artists->perPage()) + 1;
+                    @endphp
+                    @foreach ($artists as $artist)
                         <tr>
-                            <th>#</th>
-                            <th>Name</th>
-                            <th class="text-center">Type</th>
-                            <th class="text-center">Albums</th>
-                            <th class="text-center">Lyrics</th>
-                            <th class="text-end" style="width: 160px;">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @php
-                            $rowNumber = (($artists->currentPage() - 1) * $artists->perPage()) + 1;
-                        @endphp
-                        @foreach ($artists as $artist)
-                            <tr>
-                                <td>{{ $rowNumber++ }}</td>
-                                <td><strong>{{ $artist->name }}</strong></td>
-                                <td class="text-center">
-                                    <span class="badge bg-{{ $artist->typeBadgeColor() }}">
-                                        {{ $artist->typeLabel() }}
-                                    </span>
-                                </td>
-                                <td class="text-center">{{ $artist->albums_count }}</td>
-                                <td class="text-center">{{ $artist->lyrics_count }}</td>
-                                <td class="text-end">
-                                    <a href="{{ route('artists.show', $artist) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
-                                    <a href="{{ route('artists.edit', $artist) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
-                                    <form action="{{ route('artists.destroy', $artist) }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete this artist? This will also delete related albums and lyrics.')">
+                            <td>{{ $rowNumber++ }}</td>
+                            <td class="font-semibold">{{ $artist->name }}</td>
+                            <td class="text-center">
+                                <span class="app-badge {{ $artist->type === 'band' ? 'app-badge-primary' : 'app-badge-muted' }}">
+                                    {{ $artist->typeLabel() }}
+                                </span>
+                            </td>
+                            <td class="text-center">{{ $artist->albums_count }}</td>
+                            <td class="text-center">{{ $artist->lyrics_count }}</td>
+                            <td class="text-right">
+                                <div class="inline-flex items-center gap-1">
+                                    <a href="{{ route('artists.show', $artist) }}" class="app-button app-button-sm app-button-outline" aria-label="View artist">View</a>
+                                    <a href="{{ route('artists.edit', $artist) }}" class="app-button app-button-sm app-button-muted" aria-label="Edit artist">Edit</a>
+                                    <form action="{{ route('artists.destroy', $artist) }}" method="POST" onsubmit="return confirm('Delete this artist? This will also delete related albums and lyrics.')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                        <button type="submit" class="app-button app-button-sm app-button-danger-outline" aria-label="Delete artist">Delete</button>
                                     </form>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
 
-            <div class="d-flex justify-content-between align-items-center mt-3">
-                {{ $artists->links() }}
-            </div>
-        @else
-            <div class="text-center py-5">
-                <i class="bi bi-people display-4 text-muted mb-3"></i>
-                <p class="text-muted">No artists found. <a href="{{ route('artists.create') }}" class="text-decoration-none fw-bold">Add your first artist</a>.</p>
-            </div>
-        @endif
-    </div>
-</div>
+        <div class="border-t px-5 py-4" style="border-color: var(--app-border)">
+            {{ $artists->links() }}
+        </div>
+    @else
+        <div class="px-5 py-14 text-center">
+            <p class="mb-3 text-3xl" aria-hidden="true">♧</p>
+            <p class="mb-4" style="color: var(--app-muted)">No artists found.</p>
+            <a href="{{ route('artists.create') }}" class="font-semibold text-indigo-600 hover:text-indigo-700">Add your first artist</a>
+        </div>
+    @endif
+</section>
 @endsection

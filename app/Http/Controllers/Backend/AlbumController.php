@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Backend;
 
 use App\Models\Album;
 use App\Models\Artist;
@@ -15,7 +15,7 @@ class AlbumController extends Controller
     {
         $query = Album::with(['artist'])->withCount('lyrics');
 
-        $search = $request->string('search');
+        $search = $request->string('search')->toString();
         if ($search) {
             $query->where('title', 'like', "%{$search}%");
         }
