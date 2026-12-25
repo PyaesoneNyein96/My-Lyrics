@@ -1,86 +1,91 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2 class="h4 mb-0 text-dark">Lyrics Dashboard</h2>
-    <a href="{{ route('lyrics.create') }}" class="btn btn-primary">
-        <i class="bi bi-plus-lg me-1"></i> Add New Lyric
+<div class="app-page-header">
+    <h1 class="app-title">Lyrics Dashboard</h1>
+    <a href="{{ route('lyrics.create') }}" class="app-button app-button-primary">
+        <span aria-hidden="true">+</span> Add New Lyric
     </a>
 </div>
 
-<!-- Search -->
-<form method="GET" action="{{ route('lyrics.index') }}" class="mb-4">
-    <div class="input-group">
-        <input type="text" name="search" class="form-control" placeholder="Search by title or content..." value="{{ old('search', $search ?? '') }}">
-        <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
-        @if ($search)
-            <a href="{{ route('lyrics.index') }}" class="btn btn-outline-danger" type="button"><i class="bi bi-x-circle"></i></a>
-        @endif
+<form method="GET" action="{{ route('lyrics.index') }}" class="mb-5">
+    <div class="flex flex-col gap-2 sm:flex-row">
+        <input type="search" name="search" class="app-input" placeholder="Search by title or content..."
+               value="{{ old('search', $search ?? '') }}" aria-label="Search lyrics">
+        <div class="flex gap-2">
+            <button class="app-button app-button-outline" type="submit">Search</button>
+            @if ($search)
+                <a href="{{ route('lyrics.index') }}" class="app-button app-button-danger-outline">Clear</a>
+            @endif
+        </div>
     </div>
 </form>
 
-<div class="card shadow-sm">
-    <div class="card-body">
-        @if ($lyrics->count())
-            <div class="table-responsive">
-                <table class="table table-hover align-middle">
-                    <thead class="table-light">
+<section class="app-card">
+    @if ($lyrics->count())
+        <div class="app-table-wrap">
+            <table class="app-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Title</th>
+                        <th>Artist</th>
+                        <th>Album</th>
+                        <th>Category</th>
+                        <th class="text-right">Views</th>
+                        <th class="text-center">Published</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @php
+                        $rowNumber = (($lyrics->currentPage() - 1) * $lyrics->perPage()) + 1;
+                    @endphp
+                    @foreach ($lyrics as $lyric)
                         <tr>
-                            <th>#</th>
-                            <th>Title</th>
-                            <th>Artist</th>
-                            <th>Album</th>
-                            <th>Category</th>
-                            <th class="text-end">Views</th>
-                            <th class="text-center">Published</th>
-                            <th class="text-end" style="width: 160px;">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @php
-    $rowNumber = (($lyrics->currentPage() - 1) * $lyrics->perPage()) + 1;
-@endphp
-@foreach ($lyrics as $lyric)
-                            <tr>
-                                <td>{{ $rowNumber++ }}</td>
-                                <td>
-                                    <strong>{{ $lyric->title }}</strong>
-                                    @if (! $lyric->is_published)
-                                        <span class="badge bg-warning text-dark ms-2">Draft</span>
-                                    @endif
-                                </td>
-                                <td>{{ $lyric->artist?->name ?? '—' }}</td>
-                                <td>{{ $lyric->album?->title ?? '—' }}</td>
-                                <td>{{ $lyric->category?->name ?? '—' }}</td>
-                                <td class="text-end">{{ $lyric->views }}</td>
-                                <td class="text-center">
-                                    {{ $lyric->is_published
-                                        ? '<span class="badge bg-success">Yes</span>'
-                                        : '<span class="badge bg-secondary">No</span>' }}
-                                </td>
-                                <td class="text-end">
-                                    <a href="{{ route('lyrics.show', $lyric) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i></a>
-                                    <a href="{{ route('lyrics.edit', $lyric) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
-                                    <form action="{{ route('lyrics.destroy', $lyric) }}" method="POST" style="display:inline;" onsubmit="return confirm('Delete this lyric?')">
+                            <td>{{ $rowNumber++ }}</td>
+                            <td>
+                                <span class="font-semibold">{{ $lyric->title }}</span>
+                                @unless ($lyric->is_published)
+                                    <span class="app-badge app-badge-warning ml-2">Draft</span>
+                                @endunless
+                            </td>
+                            <td>{{ $lyric->artist?->name ?? '—' }}</td>
+                            <td>{{ $lyric->album?->title ?? '—' }}</td>
+                            <td>{{ $lyric->category?->name ?? '—' }}</td>
+                            <td class="text-right">{{ $lyric->views }}</td>
+                            <td class="text-center">
+                                @if ($lyric->is_published)
+                                    <span class="app-badge app-badge-success">Yes</span>
+                                @else
+                                    <span class="app-badge app-badge-muted">No</span>
+                                @endif
+                            </td>
+                            <td class="text-right">
+                                <div class="inline-flex items-center gap-1">
+                                    <a href="{{ route('lyrics.show', $lyric) }}" class="app-button app-button-sm app-button-outline" aria-label="View lyric">View</a>
+                                    <a href="{{ route('lyrics.edit', $lyric) }}" class="app-button app-button-sm app-button-muted" aria-label="Edit lyric">Edit</a>
+                                    <form action="{{ route('lyrics.destroy', $lyric) }}" method="POST" onsubmit="return confirm('Delete this lyric?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                        <button type="submit" class="app-button app-button-sm app-button-danger-outline" aria-label="Delete lyric">Delete</button>
                                     </form>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
 
-            <div class="d-flex justify-content-between align-items-center mt-3">
-                {{ $lyrics->links() }}
-            </div>
-        @else
-            <div class="text-center py-5">
-                <i class="bi bi-music-note-off display-4 text-muted mb-3"></i>
-                <p class="text-muted">No lyrics found. <a href="{{ route('lyrics.create') }}" class="text-decoration-none fw-bold">Add your first lyric</a>.</p>
-            </div>
-        @endif
-    </div>
-</div>
+        <div class="border-t px-5 py-4" style="border-color: var(--app-border)">
+            {{ $lyrics->links() }}
+        </div>
+    @else
+        <div class="px-5 py-14 text-center">
+            <p class="mb-3 text-3xl" aria-hidden="true">♫</p>
+            <p class="mb-4" style="color: var(--app-muted)">No lyrics found.</p>
+            <a href="{{ route('lyrics.create') }}" class="font-semibold text-indigo-600 hover:text-indigo-700">Add your first lyric</a>
+        </div>
+    @endif
+</section>
 @endsection

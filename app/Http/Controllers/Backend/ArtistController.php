@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Backend;
 
 use App\Models\Artist;
 use Illuminate\Http\Request;
@@ -14,7 +14,7 @@ class ArtistController extends Controller
     {
         $query = Artist::withCount(['albums', 'lyrics']);
 
-        $search = $request->string('search');
+        $search = $request->string('search')->toString();
         if ($search) {
             $query->where('name', 'like', "%{$search}%");
         }
@@ -53,7 +53,10 @@ class ArtistController extends Controller
      */
     public function show(Artist $artist)
     {
-        $artist->load(['albums', 'lyrics'])->loadCount(['albums', 'lyrics']);
+        $artist->load([
+            'albums' => fn ($query) => $query->withCount('lyrics'),
+            'lyrics',
+        ])->loadCount(['albums', 'lyrics']);
 
         return view('artists.show', compact('artist'));
     }

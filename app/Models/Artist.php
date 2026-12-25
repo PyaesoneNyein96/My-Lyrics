@@ -4,16 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Artist extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
+
     protected $fillable = [
         'name',
         'type',
@@ -50,7 +47,7 @@ class Artist extends Model
     /**
      * Get the albums for the artist.
      */
-    public function albums()
+    public function albums(): HasMany
     {
         return $this->hasMany(Album::class);
     }
@@ -58,7 +55,7 @@ class Artist extends Model
     /**
      * Get the lyrics for the artist.
      */
-    public function lyrics()
+    public function lyrics(): HasMany
     {
         return $this->hasMany(Lyric::class);
     }

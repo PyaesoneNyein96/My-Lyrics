@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Backend;
 
 use App\Models\Album;
 use App\Models\Artist;
@@ -18,7 +18,7 @@ class LyricController extends Controller
     {
         $query = Lyric::with(['artist', 'album', 'category']);
 
-        $search = $request->string('search');
+        $search = $request->string('search')->toString();
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
@@ -57,6 +57,7 @@ class LyricController extends Controller
             'category_id' => 'nullable|exists:categories,id',
             'youtube_url' => 'nullable|url|max:255',
             'is_published' => 'boolean',
+            'views' => 'nullable|integer|min:0',
         ]);
 
         $validated['slug'] = $validated['slug'] ?? Str::slug($validated['title']);
@@ -105,6 +106,7 @@ class LyricController extends Controller
             'category_id' => 'nullable|exists:categories,id',
             'youtube_url' => 'nullable|url|max:255',
             'is_published' => 'boolean',
+            'views' => 'nullable|integer|min:0',
         ]);
 
         $validated['slug'] = $validated['slug'] ?? Str::slug($validated['title']);
