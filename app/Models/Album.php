@@ -2,35 +2,31 @@
 
 namespace App\Models;
 
+use App\Models\Artist;
+use App\Models\Lyric;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
 
 class Album extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
+
     protected $fillable = [
         'title',
         'artist_id',
     ];
 
-    /**
-     * Get the artist that owns the album.
-     */
-    public function artist()
+    public function artist():  BelongsTo
     {
         return $this->belongsTo(Artist::class);
     }
 
-    /**
-     * Get the lyrics for the album.
-     */
-    public function lyrics()
+  
+    public function lyrics(): HasMany
     {
         return $this->hasMany(Lyric::class);
     }

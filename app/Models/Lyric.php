@@ -4,16 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Lyric extends Model
 {
     use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
+  
     protected $fillable = [
         'title',
         'slug',
@@ -42,7 +39,7 @@ class Lyric extends Model
     /**
      * Get the artist that owns the lyric.
      */
-    public function artist()
+    public function artist(): BelongsTo
     {
         return $this->belongsTo(Artist::class);
     }
@@ -50,7 +47,7 @@ class Lyric extends Model
     /**
      * Get the album that owns the lyric.
      */
-    public function album()
+    public function album(): BelongsTo
     {
         return $this->belongsTo(Album::class);
     }
@@ -58,7 +55,7 @@ class Lyric extends Model
     /**
      * Get the category that owns the lyric.
      */
-    public function category()
+    public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
